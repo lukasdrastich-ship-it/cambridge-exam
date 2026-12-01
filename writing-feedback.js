@@ -32,7 +32,7 @@ function setRecord(paperIndex,partIndex,record){
  const s=root.state;if(!s)return;s.answers[key(paperIndex,partIndex)]=record;
  if(typeof root.persistProgress==='function')root.persistProgress();
  const h=s.sessionSaved&&s.lastSessionId?(s.history||[]).find(x=>x.id===s.lastSessionId):null;
- if(h){h.writingFeedback=collectSession();if(typeof root.persistProgress==='function')root.persistProgress()}
+ if(h){h.writingFeedback=collectSession();const a=h.writingFeedback.find(x=>x.part===1),b=h.writingFeedback.find(x=>x.part===2);if(a&&b&&Number.isFinite(a.total)&&Number.isFinite(b.total)){const raw=a.total+b.total,scale=root.CambridgeScale.scaleScore('writing',raw);h.writingResult={raw,scale,grade:root.CambridgeScale.gradeOf(scale)}}else delete h.writingResult;if(typeof root.persistProgress==='function')root.persistProgress()}
 }
 function makeRequest(part,text,task,kind,language){
  return 'You are an experienced Cambridge English B2 First (FCE) Writing examiner. Assess the learner’s text strictly and realistically, as in a real exam. Do not inflate the scores.\n'+

@@ -140,7 +140,8 @@ function mountFinish(){
   btn.onclick=async()=>{try{await navigator.clipboard.writeText(build())}catch(e){area.focus();area.select()}};
   box.appendChild(group);
  });
- panel.appendChild(box);
+ const saved=collectSession();if(saved.length)box.insertAdjacentHTML('beforeend',reviewHtmlV2(saved));
+ panel.appendChild(box);if(saved.length&&root.state.lastSessionId)wireReview(root.state.lastSessionId);
 }
 
 function wireReview(historyId){

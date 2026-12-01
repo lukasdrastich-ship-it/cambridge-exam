@@ -31,7 +31,7 @@ function collectSession(){const s=root.state;if(!s||!s.answers)return [];return 
 function setRecord(paperIndex,partIndex,record){
  const s=root.state;if(!s)return;s.answers[key(paperIndex,partIndex)]=record;
  if(typeof root.persistProgress==='function')root.persistProgress();
- const h=(s.history||[]).find(x=>x.id===s.lastSessionId)||((s.history||[])[0]);
+ const h=s.sessionSaved&&s.lastSessionId?(s.history||[]).find(x=>x.id===s.lastSessionId):null;
  if(h){h.writingFeedback=collectSession();if(typeof root.persistProgress==='function')root.persistProgress()}
 }
 function makeRequest(part,text,task,kind,language){

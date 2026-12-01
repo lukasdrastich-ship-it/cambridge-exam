@@ -37,7 +37,7 @@
   function isNearBoundary(scale) { return Number.isFinite(Number(scale)) && Number(scale)>=157 && Number(scale)<=163; }
   function overall(scores) {
     const names=['reading','useOfEnglish','writing','listening','speaking'];
-    const values=names.map(k=>scores&&scores[k]).filter(v=>Number.isFinite(Number(v))&&v!==null&&v!==undefined);
+    const values=names.map(k=>scores&&scores[k]).filter(v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v)));
     return { score: values.length ? Math.round(values.reduce((a,b)=>a+Number(b),0)/values.length) : null, complete: values.length===5 };
   }
   const api={scaleScore,gradeOf,isNearBoundary,overall};

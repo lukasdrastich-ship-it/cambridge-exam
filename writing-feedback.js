@@ -126,5 +126,21 @@ function progressHtmlV2(history){
  '<h3>Writing scores</h3>'+(records.length?'<ul>'+records.slice().reverse().map(r=>'<li>Part '+r.part+': <strong>'+(r.total===null?'—':r.total)+'/20</strong> · '+new Date(r.date).toLocaleDateString()+'</li>').join('')+'</ul>':'<p class="muted">No saved Writing feedback yet.</p>')+
  (totals.length?'<p>Last-5 trend: '+totals.join(' → ')+' / 20</p>':'')+'<h3>My most frequent mistakes</h3>'+(top.length?'<ol>'+top.map(([cat,arr])=>'<li><strong>'+esc(cat)+'</strong> — '+arr.length+' · Example: '+esc(arr[0].original)+' → '+esc(arr[0].correction)+'</li>').join('')+'</ol>':'<p class="muted">Save AI feedback with parsed errors to see recurring categories.</p>');
 }
-root.WritingFeedback={mount,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml:reviewHtmlV2,progressHtml:progressHtmlV2,countWords,key};
+
+function mountFinish(){
+ const list=root.papers?root.papers():[],wi=list.findIndex(p=>p.id==='writing');if(wi<0)return;
+ const panel=document.querySelector('.panel');if(!panel)return;
+ const box=document.createElement('section');box.className='wf-panel';box.innerHTML='<h3>Writing AI feedback requests</h3>';
+ [0,1].forEach(part=>{
+  const answerKey=root.taskKey(wi,part,0),text=root.state.answers[answerKey]||'',n=countWords(text),rec=getRecord(wi,part)||{};
+  const group=document.createElement('div');group.className='wf-finish-item';
+  group.innerHTML='<h4>Part '+(part+1)+' · '+(part===0?'Essay':'Part 2 task')+'</h4><label>Task text<textarea rows="2" data-finish-task placeholder="Paste the task here">'+esc(rec.task||'')+'</textarea></label><p class="wf-wordline">'+n+' words (target: 140–190)</p><textarea readonly rows="8" data-finish-request></textarea><div class="wf-actions"><button type="button" class="primary" data-finish-copy '+(n<30?'disabled':'')+'>Copy AI feedback request</button><a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Open Claude</a></div>';
+  const task=group.querySelector('[data-finish-task]'),area=group.querySelector('[data-finish-request]'),btn=group.querySelector('[data-finish-copy]');
+  const build=()=>makeRequest(part,text,task.value,rec.taskKind||'article',localStorage.getItem(LANG_KEY)||'en');area.value=build();
+  btn.onclick=async()=>{try{await navigator.clipboard.writeText(build())}catch(e){area.focus();area.select()}};
+  box.appendChild(group);
+ });
+ panel.appendChild(box);
+}
+root.WritingFeedback={mount,mountFinish,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml:reviewHtmlV2,progressHtml:progressHtmlV2,countWords,key};
 })(typeof window!=='undefined'?window:globalThis);

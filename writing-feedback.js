@@ -153,7 +153,7 @@ function wireReview(historyId){
   PARTS.forEach(name=>{if(parsed.scores[name]!==undefined)scores[name]=parsed.scores[name]});
   const total=PARTS.every(name=>scores[name]!==undefined)?PARTS.reduce((a,name)=>a+scores[name],0):(parsed.total===null?record.total:parsed.total);
   Object.assign(record,{feedback:raw,scores,total,correctedText:parsed.correctedText,errors:parsed.errors,patterns:parsed.patterns,date:new Date().toISOString()});
-  if(k)root.state.answers[k]=record;root.persistProgress();root.WritingFeedback.reviewRefresh(historyId);
+  if(k)root.state.answers[k]=record;const one=history.writingFeedback.find(x=>x.part===1),two=history.writingFeedback.find(x=>x.part===2);if(one&&two&&Number.isFinite(one.total)&&Number.isFinite(two.total)){const rawTotal=one.total+two.total,scale=root.CambridgeScale.scaleScore('writing',rawTotal);history.writingResult={raw:rawTotal,scale,grade:root.CambridgeScale.gradeOf(scale)}}else delete history.writingResult;root.persistProgress();root.WritingFeedback.reviewRefresh(historyId);
  });
  panel.querySelectorAll('[data-wf-review-delete]').forEach(btn=>btn.onclick=()=>{
   const section=btn.closest('.wf-saved'),k=section.dataset.wfKey;if(!confirm('Delete this saved feedback?'))return;

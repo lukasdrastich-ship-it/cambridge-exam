@@ -36,7 +36,7 @@ function setRecord(paperIndex,partIndex,record){
 }
 function makeRequest(part,text,task,kind,language){
  return 'You are an experienced Cambridge English B2 First (FCE) Writing examiner. Assess the learner’s text strictly and realistically, as in a real exam. Do not inflate the scores.\n'+
- 'TASK TYPE: '+(part===0?'Part 1 essay':'Part 2 '+(kind||'article'))+'\nTASK: '+(task||'Task text not supplied; assess the response against the task information available.')+
+ 'TASK TYPE: '+(part===0?'Part 1 essay':'Part 2 '+(kind||'article'))+'\nTASK: '+(task||'[Paste the task here]')+
  '\nTARGET LENGTH: 140–190 words. LEARNER’S WORD COUNT: '+countWords(text)+'.\nLEARNER’S TEXT:\n'+text+
  '\nAssess with the four B2 First criteria, each 0–5 (5 = fully meets B2 requirements, 3 = satisfactory, 1 = clearly below; use 0, 2 and 4 for in-between). Be strict and realistic.\n'+
  'Then give the result in EXACTLY this format (keep the headings and the one-line formats):\nCONTENT: n/5 – one-sentence reason\nCOMMUNICATIVE ACHIEVEMENT: n/5 – one-sentence reason\nORGANISATION: n/5 – one-sentence reason\nLANGUAGE: n/5 – one-sentence reason\nTOTAL: n/20\n'+
@@ -83,7 +83,7 @@ function mount(part,paperIndex){
  $('[data-wf-feedback]').addEventListener('input',parseIntoInputs);panel.querySelectorAll('[data-wf-score]').forEach(x=>x.addEventListener('input',updateTotal));
  $('[data-wf-copy]').onclick=async()=>{const value=request();$('[data-wf-request]').value=value;try{await navigator.clipboard.writeText(value);$('[data-wf-hint]').textContent='Request copied. Paste it into ChatGPT or Claude.'}catch(e){const area=$('[data-wf-request]');area.focus();area.select();$('[data-wf-hint]').textContent='Clipboard access was blocked. The request is selected below; copy it manually.'}};
  $('[data-wf-paste]').onclick=async()=>{try{$('[data-wf-feedback]').value=await navigator.clipboard.readText();parseIntoInputs();$('[data-wf-hint]').textContent='Clipboard text pasted.'}catch(e){$('[data-wf-hint]').textContent='Clipboard access was blocked. Paste manually into the feedback box.'}};
- $('[data-wf-save]').onclick=()=>{const raw=$('[data-wf-feedback]').value,parsed=parseFeedback(raw),scores={};PARTS.forEach((name,i)=>{const v=$('[data-wf-score="'+i+'"]').value;if(v!=='')scores[name]=Math.max(0,Math.min(5,Number(v)))});const total=PARTS.every(x=>scores[x]!==undefined)?PARTS.reduce((a,x)=>a+scores[x],0):null;
+ $('[data-wf-save]').onclick=()=>{const raw=$('[data-wf-feedback]').value,parsed=parseFeedback(raw),scores={};PARTS.forEach((name,i)=>{const v=$('[data-wf-score="'+i+'"]').value;if(v!=='')scores[name]=Math.max(0,Math.min(5,Number(v)))});const total=PARTS.every(x=>scores[x]!==undefined)?PARTS.reduce((a,x)=>a+scores[x],0):parsed.total;
   setRecord(paperIndex,part,{feedback:raw,scores,total,correctedText:parsed.correctedText,errors:parsed.errors,patterns:parsed.patterns,learnerText:textArea.value,task:task(),taskKind:kind(),part:part+1,date:new Date().toISOString()});
   $('[data-wf-hint]').textContent='Feedback saved in this browser.';
   if(!$('[data-wf-delete]'))$('[data-wf-save]').insertAdjacentHTML('afterend','<button type="button" class="secondary" data-wf-delete>Delete saved feedback</button>');
@@ -150,7 +150,7 @@ function wireReview(historyId){
   const section=btn.closest('.wf-saved'),k=section.dataset.wfKey,record=history.writingFeedback.find(x=>x.key===k);if(!record)return;
   const raw=section.querySelector('[data-wf-edit-text]').value,parsed=parseFeedback(raw),scores={};
   PARTS.forEach(name=>{if(parsed.scores[name]!==undefined)scores[name]=parsed.scores[name]});
-  const total=PARTS.every(name=>scores[name]!==undefined)?PARTS.reduce((a,name)=>a+scores[name],0):record.total;
+  const total=PARTS.every(name=>scores[name]!==undefined)?PARTS.reduce((a,name)=>a+scores[name],0):(parsed.total===null?record.total:parsed.total);
   Object.assign(record,{feedback:raw,scores,total,correctedText:parsed.correctedText,errors:parsed.errors,patterns:parsed.patterns,date:new Date().toISOString()});
   if(k)root.state.answers[k]=record;root.persistProgress();root.WritingFeedback.reviewRefresh(historyId);
  });

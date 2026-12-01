@@ -130,7 +130,7 @@ function progressHtmlV2(history){
 function mountFinish(){
  const list=root.papers?root.papers():[],wi=list.findIndex(p=>p.id==='writing');if(wi<0)return;
  const panel=document.querySelector('.panel');if(!panel)return;
- const box=document.createElement('section');box.className='wf-panel';box.innerHTML='<h3>Writing AI feedback requests</h3>';
+ const box=document.createElement('section');box.className='wf-panel';box.innerHTML='<h3>Writing AI feedback requests</h3><p class="wf-privacy">Do not include your name or personal data in the text.</p>';
  [0,1].forEach(part=>{
   const answerKey=root.taskKey(wi,part,0),text=root.state.answers[answerKey]||'',n=countWords(text),rec=getRecord(wi,part)||{};
   const group=document.createElement('div');group.className='wf-finish-item';

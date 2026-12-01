@@ -39,7 +39,7 @@ function makeRequest(part,text,task,kind,language){
  'TASK TYPE: '+(part===0?'Part 1 essay':'Part 2 '+(kind||'article'))+'\nTASK: '+(task||'[Paste the task here]')+
  '\nTARGET LENGTH: 140–190 words. LEARNER’S WORD COUNT: '+countWords(text)+'.\nLEARNER’S TEXT:\n'+text+
  '\nAssess with the four B2 First criteria, each 0–5 (5 = fully meets B2 requirements, 3 = satisfactory, 1 = clearly below; use 0, 2 and 4 for in-between). Be strict and realistic.\n'+
- 'Then give the result in EXACTLY this format (keep the headings and the one-line formats):\nCONTENT: n/5 – one-sentence reason\nCOMMUNICATIVE ACHIEVEMENT: n/5 – one-sentence reason\nORGANISATION: n/5 – one-sentence reason\nLANGUAGE: n/5 – one-sentence reason\nTOTAL: n/20\n'+
+ 'Then give the result in EXACTLY this format (keep the headings and the one-line formats):\nOUTPUT FORMAT\nCONTENT: n/5 – one-sentence reason\nCOMMUNICATIVE ACHIEVEMENT: n/5 – one-sentence reason\nORGANISATION: n/5 – one-sentence reason\nLANGUAGE: n/5 – one-sentence reason\nTOTAL: n/20\n'+
  'CORRECTED TEXT: the learner’s full text with the errors corrected, keeping the learner’s own ideas and wording as far as possible (minimal changes).\n'+
  'ERRORS: a numbered list of ALL significant errors (up to 15), each exactly as “[CATEGORY] original → correction – short explanation”. CATEGORY must be one of: TENSE, ARTICLE, PREPOSITION, AGREEMENT, WORD ORDER, GRAMMAR OTHER, WORD CHOICE, COLLOCATION, SPELLING, PUNCTUATION, LINKING, REGISTER, TASK.\n'+
  'RECURRING PATTERNS: up to 3 mistakes the learner makes repeatedly, with a one-line tip each.\nSTRENGTHS: 3 short bullet points.\nNEXT STEPS: 3 concrete tips for the next writing.\nFeedback language: '+(language==='cs'?'Czech explanations, English corrections':'English')+'.';

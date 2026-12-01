@@ -10,10 +10,10 @@ function parseFeedback(raw){
  const text=String(raw||'').replace(/\r/g,''); const result={scores:{},total:null,correctedText:'',errors:[],patterns:[]};
  PARTS.forEach(name=>{
   const label=name.replace(/ /g,'\\s+');
-  const re=new RegExp('(?:^|\\n)\\s*(?:[-*•]\\s*)?\\*{0,2}'+label+'\\*{0,2}\\s*:\\s*(\\d+)\\s*(?:\\/\\s*5|out\\s+of\\s+5)','im');
+  const re=new RegExp('(?:^|\\n)\\s*(?:[-*•]\\s*)?\\*{0,2}'+label+'(?:\\s*:\\s*\\*{0,2}|\\*{0,2}\\s*:)\\s*(\\d+)\\s*(?:\\/\\s*5|out\\s+of\\s+5)','im');
   const m=text.match(re);if(m)result.scores[name]=Math.max(0,Math.min(5,+m[1]));
  });
- const tm=text.match(/(?:^|\n)\s*(?:[-*•]\s*)?\*{0,2}TOTAL\*{0,2}\s*:\s*(\d+)\s*(?:\/\s*20|out\s+of\s+20)/im);if(tm)result.total=Math.max(0,Math.min(20,+tm[1]));
+ const tm=text.match(/(?:^|\n)\s*(?:[-*•]\s*)?\*{0,2}TOTAL(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*(\d+)\s*(?:\/\s*20|out\s+of\s+20)/im);if(tm)result.total=Math.max(0,Math.min(20,+tm[1]));
  const corrected=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}CORRECTED TEXT\*{0,2}\s*:?\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:ERRORS|RECURRING PATTERNS|STRENGTHS|NEXT STEPS)\*{0,2}\s*:?\s*(?:\n|$)|$)/i);
  if(corrected)result.correctedText=corrected[1].trim();
  const block=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}ERRORS\*{0,2}\s*:?\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:RECURRING PATTERNS|STRENGTHS|NEXT STEPS)\*{0,2}\s*:?\s*(?:\n|$)|$)/i);

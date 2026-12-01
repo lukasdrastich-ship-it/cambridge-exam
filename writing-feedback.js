@@ -25,9 +25,9 @@ function parseFeedback(raw){
  if(patterns)result.patterns=patterns[1].split('\n').map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,3);
  return result;
 }
-function key(paperIndex,partIndex){return 'writing-feedback-'+paperIndex+'-'+partIndex}
+function key(paperIndex,partIndex){const sid=root.state&&root.state.sessionStartedAt?String(root.state.sessionStartedAt):'draft';return 'writing-feedback-'+sid+'-'+paperIndex+'-'+partIndex}
 function getRecord(paperIndex,partIndex){const s=root.state;const v=s&&s.answers?s.answers[key(paperIndex,partIndex)]:null;return v&&typeof v==='object'?v:null}
-function collectSession(){const s=root.state;if(!s||!s.answers)return [];return Object.entries(s.answers).filter(([k,v])=>k.startsWith('writing-feedback-')&&v&&v.feedback).map(([k,v])=>Object.assign({key:k},v))}
+function collectSession(){const s=root.state;if(!s||!s.answers)return [];const prefix='writing-feedback-'+String(s.sessionStartedAt||'')+'-';return Object.entries(s.answers).filter(([k,v])=>k.startsWith(prefix)&&v&&v.feedback).map(([k,v])=>Object.assign({key:k},v))}
 function setRecord(paperIndex,partIndex,record){
  const s=root.state;if(!s)return;s.answers[key(paperIndex,partIndex)]=record;
  if(typeof root.persistProgress==='function')root.persistProgress();
@@ -142,5 +142,28 @@ function mountFinish(){
  });
  panel.appendChild(box);
 }
-root.WritingFeedback={mount,mountFinish,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml:reviewHtmlV2,progressHtml:progressHtmlV2,countWords,key};
+
+function wireReview(historyId){
+ const panel=document.querySelector('.panel');if(!panel)return;
+ const history=(root.state.history||[]).find(h=>h.id===historyId);if(!history)return;
+ panel.querySelectorAll('[data-wf-review-save]').forEach(btn=>btn.onclick=()=>{
+  const section=btn.closest('.wf-saved'),k=section.dataset.wfKey,record=history.writingFeedback.find(x=>x.key===k);if(!record)return;
+  const raw=section.querySelector('[data-wf-edit-text]').value,parsed=parseFeedback(raw),scores={};
+  PARTS.forEach(name=>{if(parsed.scores[name]!==undefined)scores[name]=parsed.scores[name]});
+  const total=PARTS.every(name=>scores[name]!==undefined)?PARTS.reduce((a,name)=>a+scores[name],0):record.total;
+  Object.assign(record,{feedback:raw,scores,total,correctedText:parsed.correctedText,errors:parsed.errors,patterns:parsed.patterns,date:new Date().toISOString()});
+  if(k)root.state.answers[k]=record;root.persistProgress();root.WritingFeedback.reviewRefresh(historyId);
+ });
+ panel.querySelectorAll('[data-wf-review-delete]').forEach(btn=>btn.onclick=()=>{
+  const section=btn.closest('.wf-saved'),k=section.dataset.wfKey;if(!confirm('Delete this saved feedback?'))return;
+  history.writingFeedback=history.writingFeedback.filter(x=>x.key!==k);if(k)delete root.state.answers[k];root.persistProgress();root.WritingFeedback.reviewRefresh(historyId);
+ });
+}
+function reviewRefresh(historyId){
+ const h=(root.state.history||[]).find(x=>x.id===historyId);if(!h)return;
+ const host=document.querySelector('.panel');if(!host)return;
+ const old=host.querySelectorAll('.wf-saved');old.forEach(x=>x.remove());
+ host.insertAdjacentHTML('beforeend',reviewHtmlV2(h.writingFeedback||[]));wireReview(historyId);
+}
+root.WritingFeedback={mount,mountFinish,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml:reviewHtmlV2,wireReview,reviewRefresh,progressHtml:progressHtmlV2,countWords,key};
 })(typeof window!=='undefined'?window:globalThis);

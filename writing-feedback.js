@@ -100,5 +100,31 @@ function progressHtml(history){
  return '<h3>Writing scores</h3>'+(records.length?'<ul>'+records.slice().reverse().map(r=>'<li>Part '+r.part+': <strong>'+(r.total??'—')+'/20</strong> · '+new Date(r.date).toLocaleDateString()+'</li>').join('')+'</ul>':'<p class="muted">No saved Writing feedback yet.</p>')+
  (trend.length?'<p>Last-5 trend: '+trend.join(' → ')+' / 20</p>':'')+'<h3>My most frequent mistakes</h3>'+(top.length?'<ol>'+top.map(([cat,arr])=>'<li><strong>'+esc(cat)+'</strong> — '+arr.length+' · Example: '+esc(arr[0].original)+' → '+esc(arr[0].correction)+'</li>').join('')+'</ol>':'<p class="muted">Save AI feedback with parsed errors to see recurring categories.</p>');
 }
-root.WritingFeedback={mount,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml,progressHtml,countWords,key};
+
+function scaleNote(scale){return '<p class="wf-privacy">Approximate. Based on Cambridge’s published conversion tables for official practice tests, applied to our original tests and (for Writing) to marks given by an AI. It is not a prediction of the live exam result; scores within about 3 points of a boundary are uncertain.</p>'+(root.CambridgeScale.isNearBoundary(scale)?'<p><strong>Near the B2 boundary (157–163).</strong></p>':'')}
+function reviewHtmlV2(items){
+ const list=items||[],a=list.find(x=>x.part===1),b=list.find(x=>x.part===2);let combined='';
+ if(a&&b&&Number.isFinite(a.total)&&Number.isFinite(b.total)){
+  const raw=a.total+b.total,scale=root.CambridgeScale.scaleScore('writing',raw);
+  combined='<section class="wf-saved"><h3>Writing result</h3><p>Writing raw mark: <strong>'+raw+'/40</strong></p><p>Cambridge English Scale: <strong>'+scale+' — '+esc(root.CambridgeScale.gradeOf(scale))+'</strong></p>'+scaleNote(scale)+'</section>';
+ }
+ return combined+list.map(renderSaved).join('');
+}
+function progressHtmlV2(history){
+ const hs=history||[],records=hs.flatMap(h=>h.writingFeedback||[]),cats={};
+ records.forEach(r=>(r.errors||[]).forEach(e=>{cats[e.category]||(cats[e.category]=[]);cats[e.category].push(e)}));
+ const top=Object.entries(cats).sort((a,b)=>b[1].length-a[1].length).slice(0,3),ordered=hs.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+ let reading=null,use=null,writing=null;
+ for(const h of ordered){
+  if(reading===null&&h.scores&&Number.isFinite(h.scores.reading))reading=root.CambridgeScale.scaleScore('reading',h.scores.reading);
+  if(use===null&&h.scores&&Number.isFinite(h.scores.useOfEnglish))use=root.CambridgeScale.scaleScore('useOfEnglish',h.scores.useOfEnglish);
+  if(writing===null&&h.writingFeedback){const x=h.writingFeedback.find(v=>v.part===1),y=h.writingFeedback.find(v=>v.part===2);if(x&&y&&Number.isFinite(x.total)&&Number.isFinite(y.total))writing=root.CambridgeScale.scaleScore('writing',x.total+y.total)}
+ }
+ const known=[reading,use,writing].filter(x=>x!==null),avg=known.length?Math.round(known.reduce((a,b)=>a+b,0)/known.length):null;
+ const sorted=records.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),totals=sorted.map(x=>x.total).filter(x=>Number.isFinite(x)).slice(-5);
+ return '<h3>Latest component scores</h3><table class="wf-progress-table"><tr><th>Component</th><th>Cambridge English Scale</th></tr><tr><td>Reading</td><td>'+(reading===null?'Not tested':reading)+'</td></tr><tr><td>Use of English</td><td>'+(use===null?'Not tested':use)+'</td></tr><tr><td>Writing</td><td>'+(writing===null?'Not tested':writing)+'</td></tr><tr><td>Listening</td><td>Not tested in this app</td></tr><tr><td>Speaking</td><td>Not tested in this app</td></tr></table><p>Partial average of available components – not a Cambridge result'+(avg===null?'':' ('+avg+')')+'</p>'+
+ '<h3>Writing scores</h3>'+(records.length?'<ul>'+records.slice().reverse().map(r=>'<li>Part '+r.part+': <strong>'+(r.total===null?'—':r.total)+'/20</strong> · '+new Date(r.date).toLocaleDateString()+'</li>').join('')+'</ul>':'<p class="muted">No saved Writing feedback yet.</p>')+
+ (totals.length?'<p>Last-5 trend: '+totals.join(' → ')+' / 20</p>':'')+'<h3>My most frequent mistakes</h3>'+(top.length?'<ol>'+top.map(([cat,arr])=>'<li><strong>'+esc(cat)+'</strong> — '+arr.length+' · Example: '+esc(arr[0].original)+' → '+esc(arr[0].correction)+'</li>').join('')+'</ol>':'<p class="muted">Save AI feedback with parsed errors to see recurring categories.</p>');
+}
+root.WritingFeedback={mount,makeRequest,parseFeedback,collectSession,renderSaved,reviewHtml:reviewHtmlV2,progressHtml:progressHtmlV2,countWords,key};
 })(typeof window!=='undefined'?window:globalThis);

@@ -422,6 +422,11 @@ function recordCompletedSession(){
  const answered=Object.keys(state.answers).filter(k=>k.startsWith(state.level+'-'+state.mode+'-')&&String(state.answers[k]).trim()).length;
  const pack=TEST_BANK.find(t=>t.id===state.selectedTestId);state.history.unshift({id:String(Date.now()),date:new Date().toISOString(),level:state.level,mode:state.mode,papers:selected.map(p=>p.name),answered:answered,completed:true,testId:state.selectedTestId||null,testTitle:pack?pack.title:'Unknown pack',testKind:pack?pack.kind:'unknown',startedAt:state.sessionStartedAt||Date.now(),scores:scoreCurrentRue(),answersSnapshot:Object.fromEntries(Object.entries(state.answers).filter(([k])=>k.startsWith(state.level+'-'+state.mode+'-')))});
  state.lastSessionId=state.history[0].id;state.history[0].writingFeedback=window.WritingFeedback?window.WritingFeedback.collectSession():[];
+ const raw=state.history[0].scores;
+ if(raw)state.history[0].convertedScores={reading:CambridgeScale.scaleScore('reading',raw.reading),useOfEnglish:CambridgeScale.scaleScore('useOfEnglish',raw.useOfEnglish)};
+ const wf=state.history[0].writingFeedback||[],w1=wf.find(x=>x.part===1),w2=wf.find(x=>x.part===2);
+ if(w1&&w2&&Number.isFinite(w1.total)&&Number.isFinite(w2.total)){const wr=w1.total+w2.total,ws=CambridgeScale.scaleScore('writing',wr);state.history[0].writingResult={raw:wr,scale:ws,grade:CambridgeScale.gradeOf(ws)};}
+
  state.history=state.history.slice(0,100);
  state.sessionSaved=true;
  persistProgress();

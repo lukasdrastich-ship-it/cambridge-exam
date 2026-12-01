@@ -14,14 +14,14 @@ function parseFeedback(raw){
   const m=text.match(re);if(m)result.scores[name]=Math.max(0,Math.min(5,+m[1]));
  });
  const tm=text.match(/(?:^|\n)\s*(?:[-*•]\s*)?\*{0,2}TOTAL(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*(\d+)\s*(?:\/\s*20|out\s+of\s+20)/im);if(tm)result.total=Math.max(0,Math.min(20,+tm[1]));
- const corrected=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}CORRECTED TEXT\*{0,2}\s*:?\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:ERRORS|RECURRING PATTERNS|STRENGTHS|NEXT STEPS)\*{0,2}\s*:?\s*(?:\n|$)|$)/i);
+ const corrected=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}CORRECTED TEXT(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:ERRORS|RECURRING PATTERNS|STRENGTHS|NEXT STEPS)(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*(?:\n|$)|$)/i);
  if(corrected)result.correctedText=corrected[1].trim();
- const block=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}ERRORS\*{0,2}\s*:?\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:RECURRING PATTERNS|STRENGTHS|NEXT STEPS)\*{0,2}\s*:?\s*(?:\n|$)|$)/i);
+ const block=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}ERRORS(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:RECURRING PATTERNS|STRENGTHS|NEXT STEPS)(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*(?:\n|$)|$)/i);
  if(block)block[1].split('\n').forEach(line=>{
   const m=line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').replace(/^\*+|\*+$/g,'').match(/^\[([A-Z ]+)\]\s*(.*?)\s*→\s*(.*?)\s+–\s+(.+)$/);
   if(m&&CATEGORIES.includes(m[1].trim().toUpperCase()))result.errors.push({category:m[1].trim().toUpperCase(),original:m[2].trim(),correction:m[3].trim(),explanation:m[4].trim()});
  });
- const patterns=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}RECURRING PATTERNS\*{0,2}\s*:?\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:STRENGTHS|NEXT STEPS)\*{0,2}\s*:?\s*(?:\n|$)|$)/i);
+ const patterns=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}RECURRING PATTERNS(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*\n([\s\S]*?)(?=\n\s*(?:#{1,6}\s*)?\*{0,2}(?:STRENGTHS|NEXT STEPS)(?:\s*:\s*\*{0,2}|\*{0,2}\s*:)\s*(?:\n|$)|$)/i);
  if(patterns)result.patterns=patterns[1].split('\n').map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,3);
  return result;
 }

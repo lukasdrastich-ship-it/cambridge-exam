@@ -64,10 +64,10 @@ function requestPanel(part,paperIndex){
 }
 function renderSaved(record){
  if(!record)return '';const score=record.scores||{},errs=(record.errors||[]).reduce((a,e)=>{(a[e.category]||(a[e.category]=[])).push(e);return a},{});
- return '<section class="wf-saved"><h3>Saved AI feedback</h3><p><strong>Scores:</strong> '+PARTS.map(x=>esc(x)+' '+(score[x]??'—')+'/5').join(' · ')+' · <strong>Total '+(record.total??'—')+'/20</strong></p>'+
+ return '<section class="wf-saved" data-wf-key="'+esc(record.key||'')+'"><h3>Saved AI feedback</h3><p><strong>Scores:</strong> '+PARTS.map(x=>esc(x)+' '+(score[x]??'—')+'/5').join(' · ')+' · <strong>Total '+(record.total??'—')+'/20</strong></p>'+
  '<div class="wf-columns"><div><h4>Your original text</h4><p>'+esc(record.learnerText||'')+'</p></div><div><h4>Corrected text</h4><p>'+esc(record.correctedText||'Not parsed — see the raw feedback below.')+'</p></div></div>'+
  Object.keys(errs).map(cat=>'<h4>'+esc(cat)+'</h4><ul>'+errs[cat].map(e=>'<li>'+esc(e.original)+' → '+esc(e.correction)+' — '+esc(e.explanation)+'</li>').join('')+'</ul>').join('')+
- (record.patterns&&record.patterns.length?'<h4>Recurring patterns</h4><ul>'+record.patterns.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'<details><summary>Full feedback</summary><pre>'+esc(record.feedback||'')+'</pre></details></section>';
+ (record.patterns&&record.patterns.length?'<h4>Recurring patterns</h4><ul>'+record.patterns.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'<details><summary>Full feedback</summary><pre>'+esc(record.feedback||'')+'</pre></details><details><summary>Edit saved feedback</summary><textarea data-wf-edit-text rows="10">'+esc(record.feedback||'')+'</textarea><button type="button" class="primary" data-wf-review-save>Save changes</button> <button type="button" class="secondary" data-wf-review-delete>Delete saved feedback</button></details></section>';
 }
 function mount(part,paperIndex){
  const article=document.querySelector('.writing-task');if(!article)return;article.querySelector('[data-wf-panel]')?.remove();

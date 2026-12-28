@@ -13,7 +13,7 @@ const current=()=>{const t=(window.RUE_TESTS||[]).find(x=>x.id===state.selectedT
 const normalise=s=>String(s==null?'':s).toLowerCase().replace(/[’‘]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/\b([a-z]+)'ll\b/g,'$1 will').replace(/\b([a-z]+)'ve\b/g,'$1 have').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
 const first=[1,9,17,25,31,37,43];
 function split(left,right,index,cls){const w=(state.splitWidths&&state.splitWidths[index])||50;return '<div class="split-task '+cls+'" style="--left-width:'+w+'%"><section class="split-pane split-left">'+left+'</section><div class="split-divider" id="splitDivider" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="30" aria-valuemax="70" aria-valuenow="'+Math.round(w)+'"><span class="split-grip" aria-hidden="true">⋮⋮</span></div><section class="split-pane split-right">'+right+'</section></div>';}
-function intro(i){return '<div class="task-instructions"><strong>Reading and Use of English · Part '+(i+1)+'</strong><p>Answer the questions carefully and use the navigation below to move between questions.</p></div>';}
+function intro(i){return '<div class="task-instructions"><strong>Reading and Use of English · Part '+(i+1)+'</strong><p>'+ruePartInstructions[i]+'</p><p class="task-navigation-hint">Use the navigation below to move between questions.</p></div>';}
 renderTaskBody=function(p,index){
  const t=current();if(!(p&&p.id==='rue'&&t&&[3,5,6].includes(index)))return originalRender(p,index);
  const d=t.parts[index+1],pi=papers().findIndex(x=>x.id==='rue'),key=q=>taskKey(pi,index,q),val=q=>answerValue(key(q));

@@ -115,9 +115,23 @@ function progressHtmlV2(history){
  records.forEach(r=>(r.errors||[]).forEach(e=>{cats[e.category]||(cats[e.category]=[]);cats[e.category].push(e)}));
  const top=Object.entries(cats).sort((a,b)=>b[1].length-a[1].length).slice(0,3),ordered=hs.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
  let reading=null,use=null,readingRaw=null,useRaw=null,readingSeen=false,useSeen=false,writing=null,writingRawOnly=null;
+ function attemptedIn(h,component){
+  const explicit=h.scores&&(component==='reading'?h.scores.attemptedReading:h.scores.attemptedUseOfEnglish);
+  if(Number.isFinite(explicit))return explicit;
+  const snapshot=h.answersSnapshot&&Object.keys(h.answersSnapshot).length?h.answersSnapshot:null;
+  const source=snapshot||(root.state&&root.state.answers)||{};
+  if(!h.testId)return 0;
+  const prefix='rue-'+h.testId+'-'+(h.level||'B2')+'-'+(h.mode||'sections')+'-0-';
+  const parts=component==='reading'?[0,4,5,6]:[1,2,3];
+  return Object.entries(source).filter(([key,value])=>{
+   if(!key.startsWith(prefix)||!String(value??'').trim())return false;
+   const part=Number(key.slice(prefix.length).split('-')[0]);
+   return parts.includes(part);
+  }).length;
+ }
  for(const h of ordered){
-  if(!readingSeen&&h.scores&&Number.isFinite(h.scores.reading)){readingSeen=true;readingRaw=h.scores.reading;reading=root.CambridgeScale.scaleScore('reading',readingRaw)}
-  if(!useSeen&&h.scores&&Number.isFinite(h.scores.useOfEnglish)){useSeen=true;useRaw=h.scores.useOfEnglish;use=root.CambridgeScale.scaleScore('useOfEnglish',useRaw)}
+  if(!readingSeen&&h.scores&&Number.isFinite(h.scores.reading)&&attemptedIn(h,'reading')>0){readingSeen=true;readingRaw=h.scores.reading;reading=root.CambridgeScale.scaleScore('reading',readingRaw)}
+  if(!useSeen&&h.scores&&Number.isFinite(h.scores.useOfEnglish)&&attemptedIn(h,'useOfEnglish')>0){useSeen=true;useRaw=h.scores.useOfEnglish;use=root.CambridgeScale.scaleScore('useOfEnglish',useRaw)}
   if(writing===null&&h.writingFeedback){const x=h.writingFeedback.find(v=>v.part===1),y=h.writingFeedback.find(v=>v.part===2);if(x&&y&&Number.isFinite(x.total)&&Number.isFinite(y.total))writing=root.CambridgeScale.scaleScore('writing',x.total+y.total);else writingRawOnly=x||y||writingRawOnly}
  }
  const known=[reading,use,writing].filter(x=>x!==null),avg=known.length?Math.round(known.reduce((a,b)=>a+Number(b),0)/known.length):null;const writingDisplay=writing!==null?String(writing)+scaleNote(writing):(writingRawOnly?'Part '+writingRawOnly.part+' raw mark '+(writingRawOnly.total??'—')+'/20 (no conversion)':'Not tested');

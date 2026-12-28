@@ -619,10 +619,20 @@ return sentence;
 function loremText(seed=0){const s=['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.','Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.','Integer posuere erat a ante venenatis dapibus posuere velit aliquet.','Curabitur blandit tempus porttitor, nullam quis risus eget urna mollis ornare vel eu leo.','Praesent commodo cursus magna, vel scelerisque nisl consectetur et, donec sed odio dui.','Aenean lacinia bibendum nulla sed consectetur, vivamus sagittis lacus vel augue laoreet rutrum faucibus.','Maecenas faucibus mollis interdum, morbi leo risus porta ac consectetur ac vestibulum at eros.','Donec ullamcorper nulla non metus auctor fringilla, sed posuere consectetur est at lobortis.'];return Array.from({length:10},(_,i)=>s[(i+seed)%s.length]).join(' ')}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function questionStart(i){return [1,9,17,25,31,37,43][i]}
+const ruePartInstructions=[
+ 'For questions 1–8, read the text and choose the answer (A, B, C or D) that best fits each gap.',
+ 'For questions 9–16, read the text and think of the one word which best fits each gap. Use only one word in each gap.',
+ 'For questions 17–24, read the text and use the word given in capitals to form a word that fits each gap.',
+ 'For questions 25–30, complete the second sentence so that it has a similar meaning to the first sentence. Use the word given. Do not change the word given. Use between two and five words, including the given word.',
+ 'For questions 31–36, read the text and choose the answer (A, B, C or D) which you think fits best according to the text.',
+ 'For questions 37–42, choose from sentences A–G the one which fits each gap. There is one extra sentence which you do not need to use.',
+ 'For questions 43–52, read the descriptions of the people and the questions. For each question, choose the correct person. You may choose each person more than once.'
+];
+
 function paperQuestionStart(p,i){if(p.id==='rue')return questionStart(i);if(p.id==='writing')return i===0?1:2;if(p.id==='listening')return [1,9,19,24][i];return i+1}
 function renderTaskBody(p,index){
 const first=paperQuestionStart(p,index),count=partCount(p,index),key=q=>taskKey(state.currentPaper,index,q),ans=q=>answerValue(key(q));
-const intro='<div class="task-instructions"><strong>Reading and Use of English · Part '+(index+1)+'</strong><p>Answer the questions carefully and use the navigation below to move between questions.</p></div>';
+const intro='<div class="task-instructions"><strong>Reading and Use of English · Part '+(index+1)+'</strong><p>'+ruePartInstructions[index]+'</p><p class="task-navigation-hint">Use the navigation below to move between questions.</p></div>';
 const bookmark=q=>'<button class="task-bookmark '+(state.bookmarks[key(q)]?'marked':'')+'" data-bookmark-question="'+q+'" aria-label="Bookmark question">♧</button>';
 const input=(q,ph='')=>'<input class="rue-gap-input" data-answer="'+key(q)+'" data-question="'+q+'" value="'+esc(ans(q))+'" placeholder="'+(ph||first+q)+'">';
 const split=(l,r,cls='')=>'<div class="split-task '+cls+'" style="--left-width:'+(state.splitWidths?.[index]||50)+'%"><section class="split-pane split-left" id="splitLeft">'+l+'</section><div class="split-divider" id="splitDivider" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50"><span class="split-grip" aria-hidden="true">⋮⋮</span></div><section class="split-pane split-right" id="splitRight">'+r+'</section></div>';
@@ -679,10 +689,10 @@ function syncPartThreeStems(){
  const layout=app.querySelector('[data-part-three-layout]');if(!layout)return;
  const track=layout.querySelector('[data-word-stem-track]'),left=layout.querySelector('.part-three-text');if(!track||!left)return;
  let stems=[];try{stems=JSON.parse(layout.dataset.wordStems||'[]')}catch(e){}
- const layoutRect=layout.getBoundingClientRect(),inputs=Array.from(left.querySelectorAll('.rue-gap-input[data-question]'));
+ const trackRect=track.getBoundingClientRect(),inputs=Array.from(left.querySelectorAll('.rue-gap-input[data-question]'));
  const groups=[];
  inputs.forEach(input=>{
-  const q=+input.dataset.question,r=input.getBoundingClientRect(),top=Math.round(r.top-layoutRect.top+layout.scrollTop);
+  const q=+input.dataset.question,r=input.getBoundingClientRect(),top=Math.round(r.top-trackRect.top);
   let group=groups.find(g=>Math.abs(g.top-top)<=6);
   if(!group){group={top,items:[]};groups.push(group)}
   group.items.push({q,stem:stems[q]||''});
@@ -693,7 +703,7 @@ function syncPartThreeStems(){
  }).join('');
  const passage=left.querySelector('.cloze-passage');
  const contentHeight=Math.max(left.scrollHeight,passage?passage.scrollHeight:0);
- track.style.height=Math.max(1,contentHeight)+'px';
+ track.style.height=Math.max(1,contentHeight-(track.getBoundingClientRect().top-left.getBoundingClientRect().top))+'px';
 }
 function renderSpeakingWorkspace(p){
  document.body.classList.add('exam-active');

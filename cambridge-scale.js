@@ -13,7 +13,8 @@
     if (!table || !Number.isFinite(Number(raw))) return null;
     const value = Math.max(0, Math.min(table.max, Number(raw)));
     const a = table.anchors;
-    if (value <= a[0][0]) return 122;
+    if (value < a[0][0]) return null;
+    if (value === a[0][0]) return 122;
     for (let i=1;i<a.length;i++) {
       if (value <= a[i][0]) {
         const [x0,y0]=a[i-1], [x1,y1]=a[i];

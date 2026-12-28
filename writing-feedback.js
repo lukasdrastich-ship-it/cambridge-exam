@@ -44,9 +44,9 @@ function makeRequest(part,text,task,kind,language){
  'ERRORS: a numbered list of ALL significant errors (up to 15), each exactly as “[CATEGORY] original → correction – short explanation”. CATEGORY must be one of: TENSE, ARTICLE, PREPOSITION, AGREEMENT, WORD ORDER, GRAMMAR OTHER, WORD CHOICE, COLLOCATION, SPELLING, PUNCTUATION, LINKING, REGISTER, TASK.\n'+
  'RECURRING PATTERNS: up to 3 mistakes the learner makes repeatedly, with a one-line tip each.\nSTRENGTHS: 3 short bullet points.\nNEXT STEPS: 3 concrete tips for the next writing.\nFeedback language: '+(language==='cs'?'Czech explanations, English corrections':'English')+'.';
 }
-function requestPanel(part,paperIndex){
+function requestPanel(part,paperIndex,questionIndex=0){
  const id='wf-'+paperIndex+'-'+part,record=getRecord(paperIndex,part)||{};
- const textKey=root.taskKey?root.taskKey(paperIndex,part,0):'',learner=textKey&&root.state?root.state.answers[textKey]||'':'';
+ const textKey=root.taskKey?root.taskKey(paperIndex,part,questionIndex):'',learner=textKey&&root.state?root.state.answers[textKey]||'':'';
  const words=countWords(learner),lang=localStorage.getItem(LANG_KEY)||'en',kind=record.taskKind||'article';
  return '<section class="wf-panel" data-wf-panel="'+id+'"><h3>AI feedback (copy and paste)</h3>'+
  '<div class="wf-meta"><label>Feedback language <select data-wf-lang><option value="en" '+(lang==='en'?'selected':'')+'>English</option><option value="cs" '+(lang==='cs'?'selected':'')+'>Czech explanations, English corrections</option></select></label>'+
@@ -69,9 +69,9 @@ function renderSaved(record){
  Object.keys(errs).map(cat=>'<h4>'+esc(cat)+'</h4><ul>'+errs[cat].map(e=>'<li>'+esc(e.original)+' → '+esc(e.correction)+' — '+esc(e.explanation)+'</li>').join('')+'</ul>').join('')+
  (record.patterns&&record.patterns.length?'<h4>Recurring patterns</h4><ul>'+record.patterns.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'<details><summary>Full feedback</summary><pre>'+esc(record.feedback||'')+'</pre></details><details><summary>Edit saved feedback</summary><textarea data-wf-edit-text rows="10">'+esc(record.feedback||'')+'</textarea><button type="button" class="primary" data-wf-review-save>Save changes</button> <button type="button" class="secondary" data-wf-review-delete>Delete saved feedback</button></details></section>';
 }
-function mount(part,paperIndex){
+function mount(part,paperIndex,questionIndex=0){
  const article=document.querySelector('.writing-task');if(!article)return;article.querySelector('[data-wf-panel]')?.remove();
- article.insertAdjacentHTML('beforeend',requestPanel(part,paperIndex));
+ article.insertAdjacentHTML('beforeend',requestPanel(part,paperIndex,questionIndex));
  const panel=article.querySelector('[data-wf-panel]'),textArea=article.querySelector('.writing-response');if(!panel||!textArea)return;
  const $=sel=>panel.querySelector(sel),task=()=> $('[data-wf-task]').value,kind=()=> $('[data-wf-kind]')?.value||'article',language=()=> $('[data-wf-lang]').value;
  const request=()=>makeRequest(part,textArea.value,task(),kind(),language());

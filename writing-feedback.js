@@ -114,15 +114,17 @@ function progressHtmlV2(history){
  const hs=history||[],records=hs.flatMap(h=>h.writingFeedback||[]),cats={};
  records.forEach(r=>(r.errors||[]).forEach(e=>{cats[e.category]||(cats[e.category]=[]);cats[e.category].push(e)}));
  const top=Object.entries(cats).sort((a,b)=>b[1].length-a[1].length).slice(0,3),ordered=hs.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
- let reading=null,use=null,writing=null,writingRawOnly=null;
+ let reading=null,use=null,readingRaw=null,useRaw=null,readingSeen=false,useSeen=false,writing=null,writingRawOnly=null;
  for(const h of ordered){
-  if(reading===null&&h.scores&&Number.isFinite(h.scores.reading))reading=root.CambridgeScale.scaleScore('reading',h.scores.reading);
-  if(use===null&&h.scores&&Number.isFinite(h.scores.useOfEnglish))use=root.CambridgeScale.scaleScore('useOfEnglish',h.scores.useOfEnglish);
+  if(!readingSeen&&h.scores&&Number.isFinite(h.scores.reading)){readingSeen=true;readingRaw=h.scores.reading;reading=root.CambridgeScale.scaleScore('reading',readingRaw)}
+  if(!useSeen&&h.scores&&Number.isFinite(h.scores.useOfEnglish)){useSeen=true;useRaw=h.scores.useOfEnglish;use=root.CambridgeScale.scaleScore('useOfEnglish',useRaw)}
   if(writing===null&&h.writingFeedback){const x=h.writingFeedback.find(v=>v.part===1),y=h.writingFeedback.find(v=>v.part===2);if(x&&y&&Number.isFinite(x.total)&&Number.isFinite(y.total))writing=root.CambridgeScale.scaleScore('writing',x.total+y.total);else writingRawOnly=x||y||writingRawOnly}
  }
- const known=[reading,use,writing].filter(x=>x!==null),avg=known.length?Math.round(known.reduce((a,b)=>a+b,0)/known.length):null;const writingDisplay=writing!==null?String(writing)+scaleNote(writing):(writingRawOnly?'Part '+writingRawOnly.part+' raw mark '+(writingRawOnly.total??'—')+'/20 (no conversion)':'Not tested');
+ const known=[reading,use,writing].filter(x=>x!==null),avg=known.length?Math.round(known.reduce((a,b)=>a+Number(b),0)/known.length):null;const writingDisplay=writing!==null?String(writing)+scaleNote(writing):(writingRawOnly?'Part '+writingRawOnly.part+' raw mark '+(writingRawOnly.total??'—')+'/20 (no conversion)':'Not tested');
+ const readingDisplay=reading!==null?reading+scaleNote(reading):(readingSeen?'Below reportable range ('+readingRaw+'/42)':'Not tested');
+ const useDisplay=use!==null?use+scaleNote(use):(useSeen?'Below reportable range ('+useRaw+'/28)':'Not tested');
  const sorted=records.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),totals=sorted.map(x=>x.total).filter(x=>Number.isFinite(x)).slice(-5);
- return '<h3>Latest component scores</h3><table class="wf-progress-table"><tr><th>Component</th><th>Cambridge English Scale</th></tr><tr><td>Reading</td><td>'+(reading===null?'Not tested':reading+scaleNote(reading))+'</td></tr><tr><td>Use of English</td><td>'+(use===null?'Not tested':use+scaleNote(use))+'</td></tr><tr><td>Writing</td><td>'+writingDisplay+'</td></tr><tr><td>Listening</td><td>Not tested in this app</td></tr><tr><td>Speaking</td><td>Not tested in this app</td></tr></table><p>Partial average of available components – not a Cambridge result'+(avg===null?'':' ('+avg+')')+'</p>'+
+ return '<h3>Latest component scores</h3><table class="wf-progress-table"><tr><th>Component</th><th>Cambridge English Scale</th></tr><tr><td>Reading</td><td>'+readingDisplay+'</td></tr><tr><td>Use of English</td><td>'+useDisplay+'</td></tr><tr><td>Writing</td><td>'+writingDisplay+'</td></tr><tr><td>Listening</td><td>Not tested in this app</td></tr><tr><td>Speaking</td><td>Not tested in this app</td></tr></table><p>Partial average of available components – not a Cambridge result'+(avg===null?'':' ('+avg+')')+'</p>'+
  '<h3>Writing scores</h3>'+(records.length?'<ul>'+records.slice().reverse().map(r=>'<li>Part '+r.part+': <strong>'+(r.total===null?'—':r.total)+'/20</strong> · '+new Date(r.date).toLocaleDateString()+'</li>').join('')+'</ul>':'<p class="muted">No saved Writing feedback yet.</p>')+
  (totals.length?'<p>Last-5 trend: '+totals.join(' → ')+' / 20</p>':'')+'<h3>My most frequent mistakes</h3>'+(top.length?'<ol>'+top.map(([cat,arr])=>'<li><strong>'+esc(cat)+'</strong> — '+arr.length+' · Example: '+esc(arr[0].original)+' → '+esc(arr[0].correction)+'</li>').join('')+'</ol>':'<p class="muted">Save AI feedback with parsed errors to see recurring categories.</p>');
 }

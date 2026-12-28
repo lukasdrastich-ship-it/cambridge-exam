@@ -564,7 +564,7 @@ if(paper.id==='writing')return index===0?1:3;
 if(paper.id==='listening')return [8,10,5,7][index];
 return [1,2,1,2][index];
 }
-function taskKey(paperIndex,partIndex,q){return state.level+'-'+state.mode+'-'+paperIndex+'-'+partIndex+'-'+q}
+function taskKey(paperIndex,partIndex,q){const paper=papers()[paperIndex],testScope=paper&&paper.id==='rue'&&state.selectedTestId?'rue-'+state.selectedTestId+'-':'';return testScope+state.level+'-'+state.mode+'-'+paperIndex+'-'+partIndex+'-'+q}
 function answerValue(key){return state.answers[key]||''}
 function setAnswer(key,value){state.answers[key]=value;persistProgress()}
 function makeQuestion(paper,index,q){

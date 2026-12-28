@@ -396,12 +396,13 @@ function scoreCurrentRue(){
  const test=(window.RUE_TESTS||[]).find(t=>t.id===state.selectedTestId);if(!test)return null;
  const selected=papers();const paperIndex=selected.findIndex(p=>p.id==='rue');if(paperIndex<0)return null;
  const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
- let reading=0,use=0,details=[];
+ let reading=0,use=0,attemptedReading=0,attemptedUseOfEnglish=0,details=[];
  for(let part=0;part<7;part++){
-  const d=test.parts[part+1], count=partCount({id:'rue'},part);
-  let correct=0,marks=0;
+  const d=test.parts[part+1], count=partCount({id:'rue'},part),isReading=[0,4,5,6].includes(part);
+  let correct=0,marks=0,attempted=0;
   for(let q=0;q<count;q++){
    const got=norm(answerValue(taskKey(paperIndex,part,q)));let expected='';
+   if(got)attempted++;
    if(part===0)expected=norm(d.answers[q]);
    else if(part===1)expected=norm(d.answers[q]);
    else if(part===2)expected=norm(d.answers[q]);
@@ -411,16 +412,19 @@ function scoreCurrentRue(){
    else expected=norm(d.questions[q][1]);
    if(got===expected){correct++;marks+=(part===3||part===4||part===5?2:1);}
   }
-  details.push({part:part+1,correct,marks,max:[8,8,8,12,12,12,10][part]});
-  if([0,4,5,6].includes(part))reading+=marks;else use+=marks;
+  details.push({part:part+1,correct,marks,attempted,max:[8,8,8,12,12,12,10][part]});
+  if(isReading){reading+=marks;attemptedReading+=attempted;}else{use+=marks;attemptedUseOfEnglish+=attempted;}
  }
- return {reading,useOfEnglish:use,total:reading+use,details};
+ return {reading,useOfEnglish:use,total:reading+use,attemptedReading,attemptedUseOfEnglish,details};
 }
 function recordCompletedSession(){
  if(state.sessionSaved)return;
  const selected=papers();
- const answered=Object.keys(state.answers).filter(k=>k.startsWith(state.level+'-'+state.mode+'-')&&String(state.answers[k]).trim()).length;
- const pack=TEST_BANK.find(t=>t.id===state.selectedTestId);state.history.unshift({id:String(Date.now()),date:new Date().toISOString(),level:state.level,mode:state.mode,papers:selected.map(p=>p.name),answered:answered,completed:true,testId:state.selectedTestId||null,testTitle:pack?pack.title:'Unknown pack',testKind:pack?pack.kind:'unknown',startedAt:state.sessionStartedAt||Date.now(),scores:scoreCurrentRue(),answersSnapshot:Object.fromEntries(Object.entries(state.answers).filter(([k])=>k.startsWith(state.level+'-'+state.mode+'-')))});
+ const rueSelected=selected.some(p=>p.id==='rue')&&state.selectedTestId;
+ const answerPrefix=rueSelected?'rue-'+state.selectedTestId+'-'+state.level+'-'+state.mode+'-':state.level+'-'+state.mode+'-';
+ const sessionAnswers=Object.fromEntries(Object.entries(state.answers).filter(([k,v])=>k.startsWith(answerPrefix)&&String(v).trim()));
+ const answered=Object.keys(sessionAnswers).length;
+ const pack=TEST_BANK.find(t=>t.id===state.selectedTestId);state.history.unshift({id:String(Date.now()),date:new Date().toISOString(),level:state.level,mode:state.mode,papers:selected.map(p=>p.name),answered:answered,completed:true,testId:state.selectedTestId||null,testTitle:pack?pack.title:'Unknown pack',testKind:pack?pack.kind:'unknown',startedAt:state.sessionStartedAt||Date.now(),scores:scoreCurrentRue(),answersSnapshot:sessionAnswers});
  state.lastSessionId=state.history[0].id;state.history[0].writingFeedback=window.WritingFeedback?window.WritingFeedback.collectSession():[];
  const raw=state.history[0].scores;
  if(raw)state.history[0].convertedScores={reading:CambridgeScale.scaleScore('reading',raw.reading),useOfEnglish:CambridgeScale.scaleScore('useOfEnglish',raw.useOfEnglish)};

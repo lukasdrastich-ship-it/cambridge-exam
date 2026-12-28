@@ -118,8 +118,7 @@ function progressHtmlV2(history){
  function attemptedIn(h,component){
   const explicit=h.scores&&(component==='reading'?h.scores.attemptedReading:h.scores.attemptedUseOfEnglish);
   if(Number.isFinite(explicit))return explicit;
-  const snapshot=h.answersSnapshot&&Object.keys(h.answersSnapshot).length?h.answersSnapshot:null;
-  const source=snapshot||(root.state&&root.state.answers)||{};
+  const source=Object.assign({},(root.state&&root.state.answers)||{},h.answersSnapshot||{});
   if(!h.testId)return 0;
   const prefix='rue-'+h.testId+'-'+(h.level||'B2')+'-'+(h.mode||'sections')+'-0-';
   const parts=component==='reading'?[0,4,5,6]:[1,2,3];

@@ -10,7 +10,7 @@ if(typeof TEST_BANK!=='undefined')TEST_BANK.forEach(p=>{const t=byId.get(p.id);i
 const originalRender=renderTaskBody,originalScore=scoreCurrentRue,originalComplete=renderComplete;
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const current=()=>{const t=(window.RUE_TESTS||[]).find(x=>x.id===state.selectedTestId);return t&&t.v2?t:null;};
-const normalise=s=>String(s==null?'':s).toLowerCase().replace(/[’‘]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/\b([a-z]+)'ll\b/g,'$1 will').replace(/\b([a-z]+)'ve\b/g,'$1 have').replace(/\b([a-z]+)'d(?=\s+rather\b)/g,'$1 would').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const normalise=s=>String(s==null?'':s).toLowerCase().replace(/[’‘]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/\b([a-z]+)'ll\b/g,'$1 will').replace(/\b([a-z]+)'ve\b/g,'$1 have').replace(/\b([a-z]+)'d\b/g,'$1 would').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
 const first=[1,9,17,25,31,37,43];
 const partInstructions=[
  'For questions 1–8, read the text and choose the answer (A, B, C or D) that best fits each gap.',

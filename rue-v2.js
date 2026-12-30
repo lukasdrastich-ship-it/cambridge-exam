@@ -10,7 +10,7 @@ if(typeof TEST_BANK!=='undefined')TEST_BANK.forEach(p=>{const t=byId.get(p.id);i
 const originalRender=renderTaskBody,originalScore=scoreCurrentRue,originalComplete=renderComplete;
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const current=()=>{const t=(window.RUE_TESTS||[]).find(x=>x.id===state.selectedTestId);return t&&t.v2?t:null;};
-const normalise=s=>String(s==null?'':s).toLowerCase().replace(/[’‘]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/\b([a-z]+)'ll\b/g,'$1 will').replace(/\b([a-z]+)'ve\b/g,'$1 have').replace(/\b([a-z]+)'d\b/g,'$1 would').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const normalise=s=>String(s==null?'':s).toLowerCase().replace(/[’‘]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/\b([a-z]+)'ll\b/g,'$1 will').replace(/\b([a-z]+)'ve\b/g,'$1 have').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
 const first=[1,9,17,25,31,37,43];
 const partInstructions=[
  'For questions 1–8, read the text and choose the answer (A, B, C or D) that best fits each gap.',
@@ -37,7 +37,7 @@ renderTaskBody=function(p,index){
  const right='<div class="question-scroll">'+d.questions.map((q,i)=>'<article class="mc-question"><h3><span class="number-box">'+(first[index]+i)+'</span>'+esc(q[0])+'</h3><div class="match-options">'+['A','B','C','D','E'].map(a=>'<label><input type="radio" name="rue7-'+i+'" data-answer="'+key(i)+'" data-question="'+i+'" value="'+a+'" '+(val(i)===a?'checked':'')+'> '+a+'</label>').join('')+'</div></article>').join('')+'</div>';
  return intro(index)+split(left,right,index,'part-seven');
 };
-function scoreP4(item,got){const n=normalise(got),w=n?n.split(' '):[],kw=normalise(item.keyword);if(!n||w.length<2||w.length>5||!w.includes(kw))return 0;const a=(item.ans||[[],[]])[0].map(normalise),b=(item.ans||[[],[]])[1].map(normalise);if(a.some(x=>b.some(y=>n===x+' '+y)))return 2;const whole=v=>(' '+n+' ').includes(' '+v+' ');return a.some(whole)||b.some(whole)?1:0;}
+function scoreP4(item,got){const n=normalise(got),kw=normalise(item.keyword);if(!n)return 0;const variants=[n];const m=[...n.matchAll(/\b([a-z]+)'d\b/g)];if(m.length&&m.length<=3){let expanded=[n];for(const hit of m){const next=[];for(const value of expanded){next.push(value.replace(hit[0],hit[1]+' would'),value.replace(hit[0],hit[1]+' had'));}expanded=next;}variants.push(...expanded);}const a=(item.ans||[[],[]])[0].map(normalise),b=(item.ans||[[],[]])[1].map(normalise);for(const v of variants){const w=v.split(' ');if(w.length<2||w.length>5||!w.includes(kw))continue;if(a.some(x=>b.some(y=>v===x+' '+y)))return 2;}for(const v of variants){const whole=x=>(' '+v+' ').includes(' '+x+' ');if(a.some(whole)||b.some(whole))return 1;}return 0;}
 function modelAnswer(item){return item.answer||((((item.ans||[[]])[0]||[])[0]||'')+' '+(((item.ans||[[],[]])[1]||[])[0]||'')).trim();}
 scoreCurrentRue=function(){
  const t=current();if(!t)return originalScore();const pi=papers().findIndex(p=>p.id==='rue');if(pi<0)return null;

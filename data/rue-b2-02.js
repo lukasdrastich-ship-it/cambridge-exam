@@ -56,7 +56,7 @@ questions:[
 ['complains about the price of one part of the weekend','B'],
 ['found the course too slow','A'],
 ['warns that the weather may be colder than expected','D'],
-['was surprised by how much they could achieve in a short time','B'],
+['could hardly believe what they had produced by the end of the course','B'],
 ['discovered an unexpected talent that annoyed another person','E'],
 ['was taught by someone who encouraged learners to think for themselves','D'],
 ['keeps something that reminds them of the course where they can see it every day','A'],
